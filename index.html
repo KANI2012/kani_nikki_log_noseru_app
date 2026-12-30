@@ -2521,6 +2521,39 @@
         .comment > .comment-tools { margin-left: 62px; }
       }
 
+      /* コメントの「合ってない」：吹き出しの下に小さく置く。
+         押すと、どんな感じがいいかの選択肢だけが出る */
+      .comment-fix { margin-top: 6px; }
+      .comment-fix-btn {
+        min-height: 34px; padding: 5px 12px;
+        border: 1px solid var(--line-soft); border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75); color: var(--muted);
+        font: inherit; font-size: 0.82rem; font-weight: 800; line-height: 1.3;
+        cursor: pointer;
+      }
+      .comment-fix-btn[aria-expanded="true"] {
+        border-color: rgba(122, 111, 208, 0.45);
+        background: #ffffff; color: var(--accent-deep);
+      }
+      .comment-fix-options {
+        display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+      }
+      .comment-fix-options[hidden] { display: none; }
+      .comment-fix-option {
+        min-height: 38px; padding: 7px 13px;
+        border: 0; border-radius: 999px;
+        background: linear-gradient(135deg, rgba(85, 189, 233, 0.2), rgba(47, 191, 165, 0.22));
+        color: var(--accent-deep);
+        font: inherit; font-size: 0.88rem; font-weight: 800; line-height: 1.3;
+        cursor: pointer;
+      }
+      .comment-fix-btn:focus-visible, .comment-fix-option:focus-visible {
+        outline: 3px solid rgba(69, 184, 221, 0.65); outline-offset: 2px;
+      }
+      @media print {
+        .comment-fix { display: none !important; }
+      }
+
       /* ---- 3人のつぶやき：アイコン・名前・時刻・本文だけのシンプルなカード ---- */
       .entry.tweet-card {
         padding: 26px 28px;
@@ -3065,14 +3098,14 @@
       .pinned-note.c-green { background: linear-gradient(165deg, #eef9e4, #d8f2c4); }
       .pinned-note.c-lav { background: linear-gradient(165deg, #f0edff, #ddd6fc); }
       .pinned-note.c-violet { background: linear-gradient(165deg, #e9e5fd, #c9bffb); }
+      /* 固定中であることは、吹き出しの文字ではなく
+         ピンのイラストだけで表す */
       .pinned-badge {
         align-self: flex-start;
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 4px 14px 4px 11px; border-radius: 999px;
-        background: linear-gradient(150deg, #6256c7, #6558c9);
-        color: #ffffff; font-size: 0.84rem; font-weight: 800; line-height: 1.6;
-        box-shadow: 0 8px 18px rgba(101, 88, 201, 0.35);
-        transform: rotate(-1.5deg);
+        display: inline-flex; align-items: center;
+        color: #5b4fc4;
+        filter: drop-shadow(0 3px 4px rgba(91, 79, 196, 0.35));
+        transform: rotate(-8deg);
       }
       .pinned-badge svg { display: block; }
       .pinned-title {
@@ -3120,7 +3153,8 @@
       .pinned-empty strong { display: block; color: var(--ink); font-size: 1.06rem; }
       .pinned-empty span { display: block; margin-top: 3px; font-size: 0.94rem; }
 
-      /* 付箋の写真：そのまま貼る。固定付箋では大きく、グリッドでは小さく */
+      /* 付箋の写真：そのまま貼る。固定付箋でも通常の付箋でも、
+         切り取らず全体が見えるようにする */
       .pinned-image {
         display: block; width: 100%; height: auto;
         /* そのまま全体が見えるように切り取らない */
@@ -3133,8 +3167,8 @@
       .pinned-image[hidden], .pinned-body[hidden] { display: none !important; }
       .sticky-image {
         display: block; width: 100%; height: auto;
-        max-height: 190px; object-fit: contain;
-        margin-top: 11px;
+        /* 高さで切らず、写真全体が見えるようにする */
+        margin-top: 13px;
         border: 2.5px solid #ffffff; border-radius: var(--radius-control);
         box-shadow: 0 8px 18px rgba(80, 90, 170, 0.18);
         background: #ffffff;
@@ -3218,15 +3252,17 @@
       .sheet-pin svg { display: block; }
       #sheet-view .sheet-actions { margin-top: 14px; }
 
-      /* 付箋グリッド */
+      /* 通常の付箋：固定付箋と同じく、タイトルも本文も写真も
+         省略せず全部見せる。1枚ずつ横いっぱいに縦に並べ、
+         付箋が増えるほどボードが長くなってスクロールする */
       .sticky-grid {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px 16px;
+        display: grid; grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
       }
       .sticky {
         position: relative;
         display: flex; flex-direction: column; align-items: stretch;
-        min-height: 176px; padding: 28px 16px 15px;
+        width: 100%; padding: 28px 20px 16px;
         border: 1.5px solid rgba(255, 255, 255, 0.9);
         border-radius: var(--radius-control);
         color: var(--ink); text-align: left;
@@ -3236,7 +3272,7 @@
       /* マスキングテープ */
       .sticky::before {
         content: ""; position: absolute; top: -11px; left: 50%;
-        width: 66px; height: 21px;
+        width: 92px; height: 22px;
         transform: translateX(-50%) rotate(-2.5deg);
         background: rgba(255, 255, 255, 0.55);
         border-left: 2px dashed rgba(120, 140, 200, 0.35);
@@ -3251,19 +3287,21 @@
         border-radius: var(--radius-card) 0 var(--radius-card) 0;
         background: linear-gradient(315deg, rgba(255, 255, 255, 0) 49%, rgba(255, 255, 255, 0.75) 52%, rgba(160, 175, 220, 0.45));
       }
-      .sticky:nth-child(odd) { transform: rotate(-1.3deg); }
-      .sticky:nth-child(even) { transform: rotate(1.1deg); }
-      .sticky:nth-child(3n) { transform: rotate(0.6deg); }
-      .sticky:nth-child(4n) { transform: rotate(-0.7deg); }
+      /* 横いっぱいで縦に長くなるので、傾きは固定付箋くらいに弱める
+         （強いと長い付箋の端がボードからはみ出してしまう） */
+      .sticky:nth-child(odd) { transform: rotate(-0.6deg); }
+      .sticky:nth-child(even) { transform: rotate(0.5deg); }
+      .sticky:nth-child(3n) { transform: rotate(0.35deg); }
+      .sticky:nth-child(4n) { transform: rotate(-0.4deg); }
       /* カードの傾きは残し、中の文字・写真だけ逆向きに回して水平にする */
       .sticky-inner {
         display: flex; flex-direction: column; align-items: stretch;
         flex: 1 1 auto; min-height: 0;
       }
-      .sticky:nth-child(odd) .sticky-inner { transform: rotate(1.3deg); }
-      .sticky:nth-child(even) .sticky-inner { transform: rotate(-1.1deg); }
-      .sticky:nth-child(3n) .sticky-inner { transform: rotate(-0.6deg); }
-      .sticky:nth-child(4n) .sticky-inner { transform: rotate(0.7deg); }
+      .sticky:nth-child(odd) .sticky-inner { transform: rotate(0.6deg); }
+      .sticky:nth-child(even) .sticky-inner { transform: rotate(-0.5deg); }
+      .sticky:nth-child(3n) .sticky-inner { transform: rotate(-0.35deg); }
+      .sticky:nth-child(4n) .sticky-inner { transform: rotate(0.4deg); }
       .sticky:active { transform: rotate(0deg) scale(0.985); }
       .sticky:active .sticky-inner { transform: none; }
       @media (hover: hover) {
@@ -3282,19 +3320,22 @@
         background: rgba(255, 255, 255, 0.72); color: #3c4a78;
         font-size: 0.78rem; font-weight: 800; line-height: 1.6;
       }
+      /* タイトルも本文も行数で切らず、改行もそのまま全部出す */
       .sticky-title {
-        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-        overflow: hidden; overflow-wrap: anywhere;
-        margin-top: 9px; font-size: 1.06rem; font-weight: 800; line-height: 1.5;
+        display: block;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+        margin-top: 11px; font-size: 1.06rem; font-weight: 800; line-height: 1.55;
       }
-      .sticky-excerpt {
-        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-        overflow: hidden; overflow-wrap: anywhere;
-        margin-top: 5px; color: #455173; font-size: 0.93rem; line-height: 1.65;
+      .sticky-body {
+        display: block;
+        white-space: pre-wrap; overflow-wrap: anywhere;
+        margin-top: 11px; color: #33405f; font-size: 0.98rem; line-height: 1.85;
       }
+      .sticky-title + .sticky-body { margin-top: 6px; }
+      .sticky-image + .sticky-body { margin-top: 13px; }
       .sticky-foot {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        margin-top: auto; padding-top: 12px;
+        margin-top: 16px; padding-right: 22px;
         color: #5d6982; font-size: 0.8rem; font-weight: 700; line-height: 1.5;
       }
       .sticky-more { flex: 0 0 auto; color: #453a8f; font-weight: 800; }
@@ -3432,10 +3473,10 @@
         .pinned-area { margin-bottom: 30px; }
         .pinned-note { padding: 28px 18px 16px; }
         .pinned-body { font-size: 1.08rem; }
-        .sticky-grid { gap: 16px 12px; }
-        .sticky { min-height: 168px; padding: 26px 13px 13px; }
+        .sticky-grid { gap: 24px; }
+        .sticky { padding: 26px 16px 14px; }
         .sticky-title { font-size: 1rem; }
-        .sticky-excerpt { font-size: 0.89rem; }
+        .sticky-body { font-size: 0.95rem; }
         .sheet { padding-inline: 18px; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -3559,7 +3600,9 @@
       .unki-word {
         display: block;
         height: 98px; overflow: hidden;
-        writing-mode: vertical-rl; text-orientation: upright;
+        /* 月が左から右へ進むのに合わせ、縦書きの改行も
+           次の列が右へ進むようにする（通常の縦書きとは逆） */
+        writing-mode: vertical-lr; text-orientation: upright;
         color: #453a8f;
         font-size: 0.86rem; font-weight: 700; line-height: 1.55;
         letter-spacing: 0.07em;
@@ -3802,8 +3845,8 @@
 
       .pinned-title { font-size: 1.1rem; }
       .pinned-body { font-size: calc(1.04rem * var(--text-scale)); line-height: 1.85; }
-      .sticky-title { font-size: 0.98rem; }
-      .sticky-excerpt { font-size: calc(0.88rem * var(--text-scale)); }
+      .sticky-title { font-size: 1.04rem; }
+      .sticky-body { font-size: calc(0.98rem * var(--text-scale)); line-height: 1.85; }
       .sheet h3 { font-size: 1.32rem; }
       .sheet-body { font-size: calc(1rem * var(--text-scale)); line-height: 1.85; }
       .sheet-memo-text { font-size: calc(0.95rem * var(--text-scale)); }
@@ -3829,8 +3872,8 @@
       @media (max-width: 480px) {
         .tweet-text { font-size: calc(0.98rem * var(--text-scale)); }
         .pinned-body { font-size: calc(1rem * var(--text-scale)); }
-        .sticky-title { font-size: 0.94rem; }
-        .sticky-excerpt { font-size: calc(0.85rem * var(--text-scale)); }
+        .sticky-title { font-size: 1rem; }
+        .sticky-body { font-size: calc(0.95rem * var(--text-scale)); }
       }
 
       /* ---- 背景：送ってもらった青い花のリースから、花だけを
@@ -4077,6 +4120,7 @@
           radial-gradient(200px 140px at -6% 110%, rgba(189, 238, 221, 0.42), rgba(189, 238, 221, 0) 70%),
           rgba(255, 255, 255, 0.94);
       }
+
       .bottom-nav { background: rgba(255, 255, 255, 0.92); }
 
       @media print {
@@ -4253,6 +4297,7 @@
               <h2 id="friends-title">ともだち</h2>
             </div>
           </div>
+
           <div class="friend-list" id="friend-list"></div>
         </section>
 
@@ -4293,7 +4338,7 @@
               </button>
               <button class="pinned-note c-lav" id="pinned-note" type="button" hidden>
                 <span class="pinned-inner">
-                  <span class="pinned-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 3.5h5l-.8 6.2 2.8 3.3H7.5l2.8-3.3Z"/><path d="M12 13.5V21"/></svg>固定中</span>
+                  <span class="pinned-badge" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 3.5h5l-.8 6.2 2.8 3.3H7.5l2.8-3.3Z"/><path d="M12 13.5V21"/></svg></span>
                   <span class="pinned-title" id="pinned-title" hidden></span>
                   <img class="pinned-image" id="pinned-image" alt="" aria-hidden="true" hidden />
                   <span class="pinned-body" id="pinned-body"></span>
@@ -4860,6 +4905,301 @@
         // 本文が「できるかな」系なのにこれが保存されていたら言い換える。
         function isLonelyComment(text) {
           return /さみし|寂し|ぽつん|ぽっかり|ひとりな感じ|ひとりじゃない/.test(text || "");
+        }
+
+        // ---- コメントの「合ってない」から直す ----
+        // 吹き出しの下の小さなボタンから、どんな感じがいいかを選ぶと、
+        // その感じの返しに変わる。選んだ感じは端末の中に覚えて、
+        // 次からのコメントにも少しだけ寄せる（毎回ではない）。
+        // 記録を読み込む前に置いてあるのは、文が空の記録を補うときにも
+        // 同じ寄せ方ができるようにするため。
+        var COMMENT_TONE_KEY = "kokoro-diary-comment-tone-v1";
+        var COMMENT_TONE_OPTIONS = [
+          { key: "light", label: "もっと軽く" },
+          { key: "close", label: "寄り添って" },
+          { key: "cheer", label: "励まして" },
+          { key: "quiet", label: "そっとして" }
+        ];
+
+        function isCommentTone(tone) {
+          return COMMENT_TONE_OPTIONS.some(function (option) {
+            return option.key === tone;
+          });
+        }
+
+        // 最近選んだ感じを最大10回分だけ覚える。昔の好みが
+        // いつまでも残らず、選び直すたびに少しずつ移っていく。
+        function loadCommentToneRecent() {
+          try {
+            var parsed = JSON.parse(window.localStorage.getItem(COMMENT_TONE_KEY) || "null");
+            var recent = Array.isArray(parsed) ? parsed
+              : (parsed && Array.isArray(parsed.recent) ? parsed.recent : []);
+            return recent.filter(isCommentTone).slice(-10);
+          } catch (error) {
+            return [];
+          }
+        }
+
+        var commentToneRecent = loadCommentToneRecent();
+
+        function rememberCommentTone(tone) {
+          if (!isCommentTone(tone)) return;
+          commentToneRecent = commentToneRecent.concat(tone).slice(-10);
+          try {
+            window.localStorage.setItem(COMMENT_TONE_KEY,
+              JSON.stringify({ recent: commentToneRecent }));
+          } catch (error) { /* 保存できなくても、その場の変更は効く */ }
+        }
+
+        function clearCommentTonePreference() {
+          commentToneRecent = [];
+          try {
+            window.localStorage.removeItem(COMMENT_TONE_KEY);
+          } catch (error) { /* 消せなくても、画面の削除は進める */ }
+        }
+
+        // いちばんよく選ばれている感じと、その強さ。
+        // 強さは2番目との差で、選び方が割れているときは弱くなる。
+        function preferredCommentTone() {
+          if (!commentToneRecent.length) return { tone: "", strength: 0 };
+          var counts = {};
+          var lastSeen = {};
+          commentToneRecent.forEach(function (tone, index) {
+            counts[tone] = (counts[tone] || 0) + 1;
+            lastSeen[tone] = index;
+          });
+          var tones = Object.keys(counts).sort(function (a, b) {
+            if (counts[b] !== counts[a]) return counts[b] - counts[a];
+            return lastSeen[b] - lastSeen[a];
+          });
+          var margin = counts[tones[0]] - (tones[1] ? counts[tones[1]] : 0);
+          return { tone: tones[0], strength: Math.max(1, margin) };
+        }
+
+        function hasCrisisText(text) {
+          var crisisWords = ["死にたい", "消えたい", "自殺", "自分を傷つけ", "生きていたくない"];
+          return crisisWords.some(function (word) {
+            return (text || "").indexOf(word) !== -1;
+          });
+        }
+
+        // 返しの感じを選ぶための、ざっくりした文脈。
+        // 気持ちを決めつけず、選んだ感情と本文の感想だけを見る。
+        function commentToneContext(entry) {
+          var text = (entry && entry.text) || "";
+          if (hasCrisisText(text)) return "crisis";
+          if (hasUncertainty(text)) return "uncertain";
+          var emotions = (entry && entry.emotions) || [];
+          var hasPositive = emotions.some(function (item) {
+            return POSITIVE.indexOf(item) !== -1;
+          });
+          var hasHeavy = emotions.some(function (item) {
+            return HEAVY.indexOf(item) !== -1 || NUMB.indexOf(item) !== -1;
+          });
+          if (hasPositive && !hasHeavy) return "positive";
+          if (hasHeavy && !hasPositive) return "heavy";
+          if (hasPositive && hasHeavy) return "neutral";
+          var hint = textEmotionHint(text);
+          if (hint) return POSITIVE.indexOf(hint) !== -1 ? "positive" : "heavy";
+          var states = (entry && entry.states) || [];
+          var tiredStates = ["眠れていない", "身体がしんどい", "考える余力が少ない"];
+          if (states.some(function (state) { return tiredStates.indexOf(state) !== -1; })) {
+            return "heavy";
+          }
+          var restedStates = ["眠れた", "身体が楽", "考える余力がある"];
+          if (states.some(function (state) { return restedStates.indexOf(state) !== -1; })) {
+            return "positive";
+          }
+          return "neutral";
+        }
+
+        // 次からのコメントに、覚えた感じを寄せるかどうか。
+        // 2人のときはまず1人だけ、1人のときはときどき。
+        // 同じ感じを何度も選ぶほど、寄せる割合が増える。
+        // サンプルと、助けを求める文が要る記録には寄せない。
+        function learnedToneFor(entry, keys, seed, index) {
+          if (!entry || entry.isSample) return "";
+          if (commentToneContext(entry) === "crisis") return "";
+          var preferred = preferredCommentTone();
+          if (!preferred.tone) return "";
+          if (keys.length > 1) {
+            if (index === 0) return preferred.tone;
+            return preferred.strength >= 3 ? preferred.tone : "";
+          }
+          if (preferred.strength >= 3) return preferred.tone;
+          if (preferred.strength === 2) {
+            return Math.abs(seed) % 3 !== 2 ? preferred.tone : "";
+          }
+          return Math.abs(seed) % 2 === 0 ? preferred.tone : "";
+        }
+
+        // 「もっと軽く」：短い相づちだけにする
+        var LIGHT_COMMENTS = {
+          mochi: {
+            positive: ["いいね〜", "うんうん、よかったね〜", "いい感じだね〜"],
+            heavy: ["うんうん、そっか〜", "そっか、そういう日だね〜", "うん、今日はここまででいいよ〜"],
+            uncertain: ["うんうん、迷うよね〜", "そっか、少しずつね〜", "うん、できるとこまでで大丈夫だよ〜"],
+            neutral: ["うんうん、そっか〜", "おつかれさま〜", "うん、今日の記録だね〜"]
+          },
+          yukidaruma: {
+            positive: ["いいね。よかった。", "うん、いい感じだね。", "そっか、よかったね。"],
+            heavy: ["うん、そっか。今日は休もう。", "そっか。ここまでで大丈夫だよ。", "うん、静かに休もう。"],
+            uncertain: ["うん、迷うね。ひとつずつで大丈夫。", "そっか。できるところまででいいよ。", "うん、少しずついこう。"],
+            neutral: ["うん、おつかれさま。", "そっか、今日の記録だね。", "うん、ゆっくりしよう。"]
+          },
+          hitsuji: {
+            positive: ["いいねぇ〜", "うんうん、よかったねぇ〜", "いい感じだねぇ〜"],
+            heavy: ["うんうん、そっかぁ〜", "そっかぁ、今日はのんびりしよ〜", "うん、ここまでで大丈夫だよ〜"],
+            uncertain: ["うんうん、迷うよねぇ〜", "そっかぁ、のんびりいこ〜", "うん、できるとこまでで大丈夫だよ〜"],
+            neutral: ["うんうん、そっかぁ〜", "おつかれさまぁ〜", "うん、今日の記録だねぇ〜"]
+          },
+          uma: {
+            positive: ["いいじゃん〜", "お、いい感じだね〜", "よかったね〜"],
+            heavy: ["うんうん、そっか〜", "そっか、今日は休も〜", "うん、ここまででいいじゃん〜"],
+            uncertain: ["うん、迷うね〜。少しずついこ〜", "そっか、できるとこまででいいじゃん〜", "うんうん、いっしょにいこ〜"],
+            neutral: ["うんうん、そっか〜", "おつかれさま〜", "うん、今日の記録だね〜"]
+          }
+        };
+
+        // 「そっとして」：受け取ったことだけを、静かに伝える
+        var QUIET_COMMENTS = {
+          mochi: {
+            positive: ["うん、よかったね。", "うん、見たよ〜"],
+            rest: ["うん、残してくれてありがとう。", "そっか。今日はここまでで。", "うん、見たよ。", "そっか。ゆっくりしてね。"]
+          },
+          yukidaruma: {
+            positive: ["うん、よかったね。", "うん、見たよ。"],
+            rest: ["うん、残してくれてありがとう。", "そっか。静かに置いておこう。", "うん、見たよ。", "そっか。今日はここまでで大丈夫。"]
+          },
+          hitsuji: {
+            positive: ["うん、よかったねぇ。", "うん、見たよ〜"],
+            rest: ["うん、残してくれてありがとうねぇ。", "そっかぁ。のんびり置いておこ〜", "うん、見たよ〜", "そっかぁ。ゆっくりしてねぇ。"]
+          },
+          uma: {
+            positive: ["うん、よかったね。", "うん、見たよ〜"],
+            rest: ["うん、残してくれてありがとう。", "そっか。今日はここまでで。", "うん、見たよ〜", "そっか。ゆっくりしよ〜"]
+          }
+        };
+
+        // 「寄り添って」：ふだんの相づちに、そばにいる一言を足す
+        var CLOSE_SUFFIXES = {
+          mochi: ["ここにいるよー", "ひとりじゃないよ", "そばにいるよ〜"],
+          yukidaruma: ["静かに、ここにいるよ。", "ひとりじゃないよ。", "そばにいるよ。"],
+          hitsuji: ["そばにいるよ〜", "ひとりじゃないよぉ〜", "ここにいるよ〜"],
+          uma: ["横にいるよ〜", "ひとりじゃないよ〜", "ここで見てるよ〜"]
+        };
+
+        // 「励まして」：ふだんの相づちに、文脈に合った励ましを足す。
+        // しんどい日は「がんばって」ではなく、休むことも含めて励ます。
+        var CHEER_SUFFIXES = {
+          mochi: {
+            positive: ["その調子だね〜", "いい感じ、このままいこ〜", "応援してるよ〜"],
+            heavy: ["無理しないで、少しずつで大丈夫だよ", "今日は休むのも大事だよ〜", "応援してるよ〜"],
+            uncertain: ["いっしょにがんばろー", "頑張ってみてー、無理しないでね", "応援してるよ〜"],
+            neutral: ["少しずついこ〜、応援してるよ〜", "無理しないでね、応援してるよ〜", "今日もおつかれさま〜"]
+          },
+          yukidaruma: {
+            positive: ["その調子だね。静かに応援してるよ。", "いい流れだね。このまま、ゆっくりいこう。", "応援してるよ。"],
+            heavy: ["無理せず、少しずつで大丈夫だよ。", "今日は休むことも大事だよ。", "応援してるよ。"],
+            uncertain: ["いっしょに進もう。無理はなしで。", "ひとつずつで大丈夫。応援してるよ。", "できるところまで、いっしょにいこう。"],
+            neutral: ["少しずつで大丈夫。応援してるよ。", "無理せずいこう。ここで見てるよ。", "今日もおつかれさま。"]
+          },
+          hitsuji: {
+            positive: ["その調子だねぇ〜", "いい感じだねぇ、このままのんびりいこ〜", "応援してるよ〜"],
+            heavy: ["無理しないでねぇ、少しずつで大丈夫だよ〜", "今日は休むのも大事だよ〜", "応援してるよ〜"],
+            uncertain: ["いっしょにがんばろ〜", "頑張ってみて〜、無理しないでねぇ", "応援してるよ〜"],
+            neutral: ["少しずついこ〜、応援してるよ〜", "無理しないでねぇ、そばで見てるよ〜", "今日もおつかれさまぁ〜"]
+          },
+          uma: {
+            positive: ["その調子、いいじゃん〜", "いい感じだね、このままいこ〜", "応援してるよ〜"],
+            heavy: ["無理はなしで、少しずつでいいじゃん〜", "今日は休むのも大事だよ〜", "応援してるよ〜"],
+            uncertain: ["いっしょにがんばろー、無理はなしで〜", "頑張ってみてー、できるとこまででいいじゃん〜", "応援してるよ〜"],
+            neutral: ["少しずついこ〜、応援してるよ〜", "無理しないでね、横で見てるよ〜", "今日もおつかれさま〜"]
+          }
+        };
+
+        // ふだんの相づち（好きなものの付け足しなし）。
+        // 記録を読み込む途中では候補の文がまだ用意できていないので、
+        // そのときは短い相づちにしておく。
+        function baseToneComment(entry, key, seed, avoid) {
+          if (typeof COMMENTS === "undefined") return "うん、今日の記録だね〜";
+          var copy = Object.assign({}, entry, { commentCharacter: key });
+          if (key === "yukidaruma") return generateYukidarumaComment(copy, seed, avoid);
+          if (key === "hitsuji") return generateHitsujiComment(copy, seed, avoid);
+          if (key === "uma") return generateUmaComment(copy, seed, avoid);
+          return generateComment(copy, seed, avoid);
+        }
+
+        // 足す一言が、もとの文と重ならないように選ぶ。
+        // 「がんばろー」と「頑張ってみてー」のような、言い方は違っても
+        // 同じ意味の重なりも避ける。
+        function pickToneSuffix(suffixes, seed, base) {
+          var overlapGroups = [
+            ["がんばろ", "頑張って", "がんばって"],
+            ["できるとこ", "できるところ"],
+            ["少しずつ", "ひとつずつ"],
+            ["無理しない", "無理はなし", "無理せず"],
+            ["休むのも", "休むことも"],
+            ["その調子"],
+            ["応援してる"],
+            ["ここにいる", "そばにいる", "横にいる", "横で見てる", "見てるよ"]
+          ];
+          for (var i = 0; i < suffixes.length; i += 1) {
+            var suffix = suffixes[Math.abs(seed + i) % suffixes.length];
+            var overlaps = overlapGroups.some(function (group) {
+              var inSuffix = group.some(function (word) {
+                return suffix.indexOf(word) !== -1;
+              });
+              var inBase = group.some(function (word) {
+                return base.indexOf(word) !== -1;
+              });
+              return inSuffix && inBase;
+            });
+            if (!overlaps && base.indexOf(suffix) === -1) return suffix;
+          }
+          return suffixes[Math.abs(seed) % suffixes.length];
+        }
+
+        function joinCommentParts(base, suffix) {
+          if (!base) return suffix;
+          if (/[。！？!?]$/.test(base)) return base + suffix;
+          return base + " " + suffix;
+        }
+
+        // 選んだ感じの返しを作る。助けを求める文が要る記録では、
+        // どんな感じを選んでも、その文をそのまま出す。
+        function generateToneComment(entry, key, tone, seed, avoid) {
+          var context = commentToneContext(entry);
+          if (context === "crisis") {
+            return pick([
+              "書いてくれてありがとう。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。",
+              "ひとりで抱えなくて大丈夫だよ。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。"
+            ], seed, 0, avoid);
+          }
+          var safeKey = LIGHT_COMMENTS[key] ? key : "mochi";
+          if (tone === "light") {
+            return pick(LIGHT_COMMENTS[safeKey][context] || LIGHT_COMMENTS[safeKey].neutral,
+              seed, 0, avoid);
+          }
+          if (tone === "quiet") {
+            var quiet = QUIET_COMMENTS[safeKey];
+            return pick(context === "positive" ? quiet.positive : quiet.rest,
+              seed, 0, avoid);
+          }
+          if (tone === "close" || tone === "cheer") {
+            var suffixes = tone === "close"
+              ? CLOSE_SUFFIXES[safeKey]
+              : (CHEER_SUFFIXES[safeKey][context] || CHEER_SUFFIXES[safeKey].neutral);
+            var text = "";
+            for (var attempt = 0; attempt < 8; attempt += 1) {
+              var base = baseToneComment(entry, safeKey, seed + attempt, avoid);
+              text = joinCommentParts(base,
+                pickToneSuffix(suffixes, seed + attempt, base));
+              if (text !== avoid) break;
+            }
+            return text;
+          }
+          return baseToneComment(entry, safeKey, seed, avoid);
         }
 
         // 感情の強さアイコン：小さい丸 → 丸 → 角の丸いひし形 → きらっと四方星 → 丸い星
@@ -5486,6 +5826,16 @@
           kindLabel.textContent = "自分メモ";
           inner.appendChild(kindLabel);
 
+          // 固定付箋と同じく、タイトル・写真・本文を省略せず全部出す。
+          // タイトルがないときも本文の1行目を見出しに繰り上げず、
+          // 本文をそのまま全文表示する
+          if (memo.title.trim()) {
+            var title = document.createElement("span");
+            title.className = "sticky-title";
+            title.textContent = memo.title.trim();
+            inner.appendChild(title);
+          }
+
           if (memo.image) {
             var image = document.createElement("img");
             image.className = "sticky-image";
@@ -5495,16 +5845,11 @@
             inner.appendChild(image);
           }
 
-          var title = document.createElement("span");
-          title.className = "sticky-title";
-          title.textContent = preview.title;
-          inner.appendChild(title);
-
-          if (preview.excerpt) {
-            var excerpt = document.createElement("span");
-            excerpt.className = "sticky-excerpt";
-            excerpt.textContent = preview.excerpt;
-            inner.appendChild(excerpt);
+          if (memo.body.trim()) {
+            var body = document.createElement("span");
+            body.className = "sticky-body";
+            body.textContent = memo.body;
+            inner.appendChild(body);
           }
 
           var foot = document.createElement("span");
@@ -5514,8 +5859,8 @@
           date.textContent = Number.isNaN(updated.getTime()) ? ""
             : (updated.getMonth() + 1) + "/" + updated.getDate() + " 更新";
           foot.appendChild(date);
-          inner.appendChild(foot)
-          button.appendChild(inner);;
+          inner.appendChild(foot);
+          button.appendChild(inner);
 
           button.addEventListener("click", function () {
             openSheet(memo.id, "view");
@@ -5639,7 +5984,8 @@
 
         function renderBoard() {
           renderUnkiNavi();
-          // 固定付箋はボードの一番上に大きく、ほかの付箋はグリッドに貼る
+          // 固定付箋はボードの一番上に大きく、ほかの付箋も
+          // 全文が見えるよう1枚ずつ縦に並べる
           var pinned = pinnedMemo();
           pinnedEmpty.hidden = Boolean(pinned);
           pinnedNote.hidden = !pinned;
@@ -6884,13 +7230,20 @@
 
         // コメントする人たち（1人か2人）それぞれの文を作る。
         // avoidTexts に直前の文を渡すと、同じ文は出ない。
+        // 「合ってない」で選んだ感じが覚えてあれば、ときどきその感じに寄せる。
         function generateCommentsFor(entry, keys, seed, avoidTexts) {
           return keys.map(function (key, index) {
             var avoid = avoidTexts && avoidTexts[index] ? avoidTexts[index] : "";
+            var tone = learnedToneFor(entry, keys, seed, index);
             var text = "";
             for (var attempt = 0; attempt < 12; attempt += 1) {
-              var copy = Object.assign({}, entry, { commentCharacter: key });
-              text = generateCharacterComment(copy, seed + index * 101 + attempt, avoid);
+              if (tone) {
+                text = generateToneComment(entry, key, tone,
+                  seed + index * 101 + attempt, avoid);
+              } else {
+                var copy = Object.assign({}, entry, { commentCharacter: key });
+                text = generateCharacterComment(copy, seed + index * 101 + attempt, avoid);
+              }
               if (text !== avoid) break;
             }
             return text;
@@ -8276,11 +8629,13 @@
         }
 
         // コメントは1人か2人。2人のときは、それぞれの吹き出しを並べる。
+        // 吹き出しの下には小さな「合ってない」ボタンがあり、
+        // タイムラインでも詳細でも、その場で直せる。
         function createCommentElement(entry, withTools) {
           var wrap = document.createElement("div");
           wrap.className = "comment";
 
-          commentersOf(entry).forEach(function (commenter) {
+          commentersOf(entry).forEach(function (commenter, commenterIndex) {
             var character = commenter.character;
             var row = document.createElement("div");
             row.className = "comment-row";
@@ -8303,6 +8658,11 @@
 
             body.appendChild(name);
             body.appendChild(bubble);
+            // 助けを求める文が出ている記録には付けない。
+            // その文は、感じの選び方で消したり弱めたりしない。
+            if (commentToneContext(entry) !== "crisis") {
+              body.appendChild(createCommentFix(entry, commenterIndex, character.name));
+            }
             row.appendChild(avatar);
             row.appendChild(body);
             wrap.appendChild(row);
@@ -8322,6 +8682,111 @@
             wrap.appendChild(tools);
           }
           return wrap;
+        }
+
+        // 「合ってない」ボタンと、押したときに出る4つの選択肢。
+        // 説明文は置かず、選択肢の言葉だけで伝える。
+        function createCommentFix(entry, commenterIndex, characterName) {
+          var fix = document.createElement("div");
+          fix.className = "comment-fix";
+
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "comment-fix-btn";
+          toggle.textContent = "合ってない";
+          toggle.dataset.entryId = entry.id;
+          toggle.dataset.commenterIndex = String(commenterIndex);
+          toggle.setAttribute("aria-expanded", "false");
+          toggle.setAttribute("aria-label",
+            characterName + "のコメントが合ってないとき、感じを選び直す");
+
+          var options = document.createElement("div");
+          options.className = "comment-fix-options";
+          options.hidden = true;
+          options.setAttribute("role", "group");
+          options.setAttribute("aria-label", "どんな感じに変える？");
+
+          COMMENT_TONE_OPTIONS.forEach(function (option) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "comment-fix-option";
+            button.textContent = option.label;
+            button.addEventListener("click", function () {
+              fixCommentTone(entry.id, commenterIndex, option.key);
+            });
+            options.appendChild(button);
+          });
+
+          toggle.addEventListener("click", function () {
+            var open = options.hidden;
+            // 開いている選択肢は1つだけにする
+            Array.prototype.slice.call(
+              document.querySelectorAll(".comment-fix-options")).forEach(function (item) {
+              item.hidden = true;
+            });
+            Array.prototype.slice.call(
+              document.querySelectorAll(".comment-fix-btn")).forEach(function (item) {
+              item.setAttribute("aria-expanded", "false");
+            });
+            options.hidden = !open;
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+          fix.addEventListener("keydown", function (event) {
+            if (event.key !== "Escape" || options.hidden) return;
+            event.stopPropagation();
+            options.hidden = true;
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.focus();
+          });
+
+          fix.appendChild(toggle);
+          fix.appendChild(options);
+          return fix;
+        }
+
+        // 直したあと、同じ「合ってない」ボタンへフォーカスを戻す。
+        // タイムラインと詳細の両方に同じ記録があるので、見えている方を選ぶ。
+        function restoreCommentFixFocus(id, commenterIndex) {
+          var buttons = Array.prototype.slice.call(
+            document.querySelectorAll(".comment-fix-btn"));
+          var target = buttons.find(function (button) {
+            return button.dataset.entryId === id &&
+              button.dataset.commenterIndex === String(commenterIndex) &&
+              button.offsetParent !== null;
+          });
+          if (target) target.focus({ preventScroll: true });
+        }
+
+        // 選んだ感じに、その人のコメントだけを変える。
+        // 選んだ感じは端末に覚えて、次からのコメントにも少し寄せる。
+        function fixCommentTone(id, commenterIndex, tone) {
+          var entry = findEntry(id);
+          if (!entry || !isCommentTone(tone)) return;
+          var commenters = commentersOf(entry);
+          if (!commenters[commenterIndex]) return;
+          var keys = commenters.map(function (commenter) { return commenter.key; });
+          var texts = commenters.map(function (commenter) { return commenter.text; });
+          entry.commentSeed = (entry.commentSeed || 0) + 1;
+          texts[commenterIndex] = generateToneComment(entry, keys[commenterIndex], tone,
+            entry.commentSeed + commenterIndex * 101, texts[commenterIndex]);
+          setEntryComments(entry, keys, texts);
+          rememberCommentTone(tone);
+          // サンプルは保存せず、その場で言葉が変わるだけ。
+          // 選んだ感じだけは、自分の記録にも寄せられるよう覚える。
+          if (entry.isSample) {
+            renderEntries();
+            if (currentView === "detail" && detailId === id) openDetail(id);
+            restoreCommentFixFocus(id, commenterIndex);
+            showToast("その感じに変えました。次からも少し寄せます");
+            return;
+          }
+          entry.updatedAt = new Date().toISOString();
+          if (saveEntries()) {
+            renderEntries(id);
+            if (currentView === "detail" && detailId === id) openDetail(id);
+            restoreCommentFixFocus(id, commenterIndex);
+            showToast("その感じに変えました。次からも少し寄せます");
+          }
         }
 
         // 「別の言葉」は、コメントしている人たちの文をそれぞれ別の文に変える。
@@ -9268,6 +9733,7 @@
             memos = [];
             fortunes = [];
             unkiNavi = emptyUnkiNavi();
+            clearCommentTonePreference();
             resetForm();
             closeSheet(false);
             if (saveEntries() && saveAccountData()) {
@@ -9311,6 +9777,7 @@
         });
       })();
     </script>
+
 
   </body>
 </html>
