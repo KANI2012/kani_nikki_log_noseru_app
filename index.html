@@ -2092,10 +2092,13 @@
       /* ヘッダーは小さく。主役はフィード */
       .hero {
         border-radius: var(--radius-card);
-        padding: 26px 28px 58px;
+        /* タイトルはフレームに対して上下中央：上下の余白を等間隔にする
+           （フレームの高さは今まで通り） */
+        padding: 42px 28px;
+        display: flex; align-items: center;
         text-align: left;
       }
-      .hero-content { max-width: none; margin: 0; display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
+      .hero-content { flex: 1; min-width: 0; max-width: none; margin: 0; display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
       .hero-moon { width: 56px; height: 56px; margin: 0; flex: 0 0 auto; }
       .hero-moon svg { width: 34px; height: 34px; }
       h1 { font-size: clamp(1.7rem, 6vw, 2.3rem); margin: 0; letter-spacing: 0.04em; }
@@ -2170,7 +2173,7 @@
       .empty-compose { margin-top: 20px; }
 
       @media (max-width: 680px) {
-        .hero { border-radius: var(--radius-frame); padding: 22px 22px 50px; }
+        .hero { border-radius: var(--radius-frame); padding: 36px 22px; }
         .detail-view, .settings-view { border-radius: var(--radius-frame); }
       }
       @media (max-width: 480px) {
@@ -3311,30 +3314,32 @@
         .sticky-inner, .pinned-inner, .board-empty-inner { transform: none !important; }
       }
 
-      /* ---- 下部ナビ：5つとも同じ幅。真ん中が「のこす」 ---- */
+      /* ---- 下部ナビ：5つとも同じ幅。真ん中が「のこす」。
+         左右に余白を持たせて少し細くし、文字は太字でつぶさない ---- */
       .bottom-nav {
-        width: min(600px, calc(100vw - 16px));
+        width: min(560px, calc(100vw - 40px));
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 2px;
-        padding: 8px 5px;
+        padding: 8px 6px;
       }
-      /* buttonのfont:inheritに負けないよう、ボタン自体に文字サイズを指定する */
-      .bottom-nav > button { width: 100%; min-width: 0; font-size: 0.78rem; }
+      /* buttonのfont:inheritに負けないよう、ボタン自体に
+         文字サイズと太さを指定する */
+      .bottom-nav > button {
+        width: 100%; min-width: 0;
+        font-size: 0.8rem; font-weight: 800; letter-spacing: 0.01em;
+      }
       .nav-link { padding-inline: 2px; }
-      .nav-link span { max-width: 100%; white-space: nowrap; }
+      .nav-link span { max-width: 100%; white-space: nowrap; font-weight: 800; }
       .nav-link svg { width: 22px; height: 22px; }
       .nav-center-wrap { padding-inline: 2px; }
-      .nav-center-wrap span:not(.nav-center) { white-space: nowrap; }
+      .nav-center-wrap span:not(.nav-center) { white-space: nowrap; font-weight: 800; }
       @media (max-width: 480px) {
-        .bottom-nav { width: calc(100vw - 10px); padding-inline: 3px; }
-        .bottom-nav > button { font-size: 0.68rem; }
-        .nav-link, .nav-center-wrap {
-          letter-spacing: -0.02em; padding-inline: 0;
-        }
-        /* 6文字のラベルも隣と重ならないよう、文字を少し横に縮める */
-        .nav-link span, .nav-center-wrap span:not(.nav-center) {
-          display: block; transform: scaleX(0.8); transform-origin: center;
-        }
+        /* 左右18pxずつ空けて、画面いっぱいに広がらないようにする */
+        .bottom-nav { width: calc(100vw - 36px); padding-inline: 4px; }
+        /* 横に縮めず、画面幅に合わせて文字サイズだけ調整する。
+           一番長い「タイムライン」（6文字）がボタン幅に収まる大きさ */
+        .bottom-nav > button { font-size: clamp(0.64rem, 2.85vw, 0.76rem); }
+        .nav-link, .nav-center-wrap { padding-inline: 0; }
         .nav-link svg { width: 21px; height: 21px; }
         .nav-center { width: 52px; height: 52px; }
       }
@@ -3582,6 +3587,56 @@
       @media (prefers-reduced-motion: reduce) {
         .friend-card { transition: none; }
       }
+
+      /* ---- 身体や余力：できた／できていないの対を、同じ幅で横に並べる ---- */
+      .state-pairs { display: grid; gap: 9px; }
+      .state-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+      .state-pair .chip {
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+        padding-inline: 8px;
+        text-align: center;
+        white-space: nowrap;
+        font-size: clamp(0.82rem, 3.9vw, 1rem);
+      }
+      .state-pair .chip::before { content: none; }
+
+      /* ---- 各ページの見出し：少し小さく、全部同じ大きさに統一 ---- */
+      #records-title,
+      #friends-title,
+      #account-title,
+      #settings-title {
+        font-size: clamp(1.35rem, 5.2vw, 1.6rem);
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+
+      /* ---- 日記が主役：感情・強さ・体や余力は「くわしく」で開く ---- */
+      .detail-toggle {
+        min-height: 46px;
+        margin-top: 18px;
+        padding: 9px 18px;
+        font-size: 0.95rem;
+      }
+      .detail-toggle-chevron {
+        display: inline-block;
+        font-size: 1.05rem;
+        line-height: 1;
+        transition: transform 180ms ease;
+      }
+      .detail-toggle[aria-expanded="true"] .detail-toggle-chevron {
+        transform: rotate(180deg);
+      }
+      .detail-extra { margin-top: 2px; }
+      #compose-details .field:first-child { margin-top: 20px; }
+      @media (prefers-reduced-motion: reduce) {
+        .detail-toggle-chevron { transition: none; }
+      }
     </style>
   </head>
   <body>
@@ -3639,13 +3694,15 @@
 
           <form id="diary-form" novalidate>
             <div class="field">
-              <label class="field-label" for="entry-datetime">日時</label>
-              <div class="datetime-row">
-                <input id="entry-datetime" type="datetime-local" required />
-                <button class="btn btn-quiet" id="now-button" type="button">今の時刻に戻す</button>
-              </div>
+              <label class="field-label" for="diary-text">
+                日記
+              </label>
+              <textarea id="diary-text" placeholder="自由に書いてね"></textarea>
             </div>
 
+            <button class="btn detail-toggle" id="compose-detail-toggle" type="button" aria-expanded="false" aria-controls="compose-details"><span>くわしく</span><span class="detail-toggle-chevron" aria-hidden="true">⌄</span></button>
+
+            <div id="compose-details" hidden>
             <fieldset class="field">
               <legend class="field-label">
                 感情
@@ -3665,14 +3722,16 @@
               <legend class="field-label">
                 身体や余力（任意）
               </legend>
-              <div class="chip-group" id="state-chips"></div>
+              <div class="state-pairs" id="state-chips"></div>
             </fieldset>
 
             <div class="field">
-              <label class="field-label" for="diary-text">
-                日記
-              </label>
-              <textarea id="diary-text" placeholder="自由に書いてね"></textarea>
+              <label class="field-label" for="entry-datetime">日時</label>
+              <div class="datetime-row">
+                <input id="entry-datetime" type="datetime-local" required />
+                <button class="btn btn-quiet" id="now-button" type="button">今の時刻に戻す</button>
+              </div>
+            </div>
             </div>
 
             <p class="form-message" id="form-message" role="alert"></p>
@@ -4104,11 +4163,21 @@
         function isLongFace(face) {
           return Array.from(face).length > 12;
         }
-        var STATES = [
-          "眠れた", "眠れていない", "食べた", "お風呂に入れた",
-          "外に出た", "人と連絡した", "身体がしんどい",
-          "考える余力がある", "考える余力が少ない"
+        // 身体や余力は、全部「できた／できていない」の対。
+        // 対のどちらか一方だけ選べて、どちらも選ばなくても保存できる。
+        // 昔の項目名はそのまま残しているので、既存の記録は今まで通り表示される。
+        var STATE_PAIRS = [
+          ["眠れた", "眠れていない"],
+          ["食べた", "食べていない"],
+          ["お風呂に入れた", "入れていない"],
+          ["外に出た", "出ていない"],
+          ["人と連絡した", "連絡していない"],
+          ["考える余力がある", "考える余力が少ない"],
+          ["身体が楽", "身体がしんどい"]
         ];
+        var STATES = STATE_PAIRS.reduce(function (all, pair) {
+          return all.concat(pair);
+        }, []);
         var POSITIVE = ["うれしい", "ほっとした", "楽しい", "安心"];
         // 「恥ずかしい」は過去の記録のコメント生成のために残している
         var HEAVY = ["悲しい", "不安", "焦り", "イライラ", "疲れた", "さみしい", "恥ずかしい", "罪悪感", "もやもや"];
@@ -4254,6 +4323,8 @@
         var intensityOptions = document.getElementById("intensity-options");
         var intensityCurrent = document.getElementById("intensity-current");
         var diaryText = document.getElementById("diary-text");
+        var composeDetailToggle = document.getElementById("compose-detail-toggle");
+        var composeDetails = document.getElementById("compose-details");
         var formMessage = document.getElementById("form-message");
         var saveButton = document.getElementById("save-button");
         var clearButton = document.getElementById("clear-button");
@@ -5285,22 +5356,41 @@
           return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0);
         }
 
-        function createChips(root, values, selectedSet) {
-          root.textContent = "";
-          values.forEach(function (value) {
-            var button = document.createElement("button");
-            button.type = "button";
-            button.className = "chip";
-            button.textContent = value;
-            button.dataset.value = value;
-            button.setAttribute("aria-pressed", selectedSet.has(value) ? "true" : "false");
-            button.addEventListener("click", function () {
-              if (selectedSet.has(value)) selectedSet.delete(value);
-              else selectedSet.add(value);
-              button.setAttribute("aria-pressed", selectedSet.has(value) ? "true" : "false");
-              formMessage.textContent = "";
+        function createStateChips() {
+          stateChips.textContent = "";
+          STATE_PAIRS.forEach(function (pair) {
+            var row = document.createElement("div");
+            row.className = "state-pair";
+            row.setAttribute("role", "group");
+            row.setAttribute("aria-label", pair.join("／"));
+            var buttons = pair.map(function (value) {
+              var button = document.createElement("button");
+              button.type = "button";
+              button.className = "chip";
+              button.textContent = value;
+              button.dataset.value = value;
+              button.setAttribute("aria-pressed", selectedStates.has(value) ? "true" : "false");
+              button.addEventListener("click", function () {
+                if (selectedStates.has(value)) {
+                  // もう一度押すと外れる。どちらも選ばない状態に戻せる
+                  selectedStates.delete(value);
+                } else {
+                  // 対の反対側が選ばれていたら外して、片方だけにする
+                  pair.forEach(function (other) {
+                    if (other !== value) selectedStates.delete(other);
+                  });
+                  selectedStates.add(value);
+                }
+                buttons.forEach(function (item) {
+                  item.setAttribute("aria-pressed",
+                    selectedStates.has(item.dataset.value) ? "true" : "false");
+                });
+                formMessage.textContent = "";
+              });
+              row.appendChild(button);
+              return button;
             });
-            root.appendChild(button);
+            stateChips.appendChild(row);
           });
         }
 
@@ -5334,7 +5424,7 @@
 
         function refreshChips() {
           createEmotionChips();
-          createChips(stateChips, STATES, selectedStates);
+          createStateChips();
         }
 
         function renderIntensityOptions() {
@@ -5376,8 +5466,15 @@
           intensityCurrent.appendChild(strong);
         }
 
+        // 記録画面：日記が一番上。感情・強さ・体や余力・日時は「くわしく」で開く。
+        function setComposeDetails(open) {
+          composeDetails.hidden = !open;
+          composeDetailToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
         function resetForm() {
           editingId = null;
+          setComposeDetails(false);
           selectedEmotions = new Set();
           selectedStates = new Set();
           diaryText.value = "";
@@ -5618,7 +5715,7 @@
           if (states.some(function (state) { return tiredStates.indexOf(state) !== -1; })) {
             return pick(TIRED_STATE_COMMENTS, seed, 0, avoid);
           }
-          if (states.some(function (state) { return state === "眠れた" || state === "考える余力がある"; })) {
+          if (states.some(function (state) { return state === "眠れた" || state === "考える余力がある" || state === "身体が楽"; })) {
             return pick(RESTED_STATE_COMMENTS, seed, 0, avoid);
           }
           if (states.length) {
@@ -7390,8 +7487,8 @@
           return stateList;
         }
 
-        // フィードのカード：日時・顔文字・強さ・本文の一部・コメントがひと目で分かる。
-        // タップすると詳細画面が開く。
+        // フィードのカード：日記の内容だけが見える（感情・強さ・体や余力は出さない）。
+        // コメントは今まで通り。タップすると詳細画面が開く。
         function createEntryElement(entry, highlight) {
           var article = document.createElement("article");
           article.className = "entry feed-card" + (highlight ? " is-new" : "") + (entry.isSample ? " is-sample" : "");
@@ -7432,25 +7529,6 @@
           head.appendChild(chevron);
           article.appendChild(head);
 
-          if (entry.emotions.length) {
-            var meta = document.createElement("div");
-            meta.className = "feed-meta";
-            entry.emotions.forEach(function (emotion) {
-              meta.appendChild(createEmotionTag(emotion));
-            });
-            var info = levelInfo(entry.intensityLevel);
-            var intensity = document.createElement("span");
-            intensity.className = "feed-intensity";
-            intensity.innerHTML = intensityIcon(info.level);
-            var intensityLabel = document.createElement("span");
-            intensityLabel.textContent = info.label;
-            intensity.appendChild(intensityLabel);
-            meta.appendChild(intensity);
-            article.appendChild(meta);
-          }
-
-          if (entry.states.length) article.appendChild(createStateTags(entry));
-
           if (entry.text.trim()) {
             var text = document.createElement("p");
             text.className = "diary-text diary-excerpt";
@@ -7462,7 +7540,8 @@
           return article;
         }
 
-        // 詳細画面：本文全文・感情名・強さ・状態・コメント。編集・削除・別のコメントもここから。
+        // 詳細画面：日記の内容が一番上。感情・強さ・体や余力は「くわしく」で開く。
+        // コメントは今まで通り見える。編集・削除・別のコメントもここから。
         function createDetailElement(entry) {
           var article = document.createElement("article");
           article.className = "entry detail-card" + (entry.isSample ? " is-sample" : "");
@@ -7483,23 +7562,49 @@
           detailHead.appendChild(date);
           article.appendChild(detailHead);
 
-          if (entry.emotions.length) {
-            var emotionList = document.createElement("div");
-            emotionList.className = "tag-list";
-            entry.emotions.forEach(function (emotion) {
-              emotionList.appendChild(createEmotionTag(emotion));
-            });
-            article.appendChild(emotionList);
-            article.appendChild(createIntensityScale(entry));
-          }
-
-          if (entry.states.length) article.appendChild(createStateTags(entry));
-
           if (entry.text.trim()) {
             var text = document.createElement("p");
             text.className = "diary-text";
             text.textContent = entry.text;
             article.appendChild(text);
+          }
+
+          if (entry.emotions.length || entry.states.length) {
+            var extra = document.createElement("div");
+            extra.className = "detail-extra";
+            extra.id = "detail-extra-" + entry.id;
+            extra.hidden = true;
+            if (entry.emotions.length) {
+              var emotionList = document.createElement("div");
+              emotionList.className = "tag-list";
+              entry.emotions.forEach(function (emotion) {
+                emotionList.appendChild(createEmotionTag(emotion));
+              });
+              extra.appendChild(emotionList);
+              extra.appendChild(createIntensityScale(entry));
+            }
+            if (entry.states.length) extra.appendChild(createStateTags(entry));
+
+            var toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "btn detail-toggle";
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-controls", extra.id);
+            var toggleLabel = document.createElement("span");
+            toggleLabel.textContent = "くわしく";
+            var toggleChevron = document.createElement("span");
+            toggleChevron.className = "detail-toggle-chevron";
+            toggleChevron.setAttribute("aria-hidden", "true");
+            toggleChevron.textContent = "⌄";
+            toggle.appendChild(toggleLabel);
+            toggle.appendChild(toggleChevron);
+            toggle.addEventListener("click", function () {
+              var open = extra.hidden;
+              extra.hidden = !open;
+              toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            article.appendChild(toggle);
+            article.appendChild(extra);
           }
 
           article.appendChild(createCommentElement(entry, true));
@@ -7615,6 +7720,7 @@
           modeBadge.textContent = "編集中";
           setSaveLabel("変更を保存する");
           cancelEditButton.hidden = false;
+          setComposeDetails(true);
           refreshChips();
           renderIntensityOptions();
           showView("compose");
@@ -7669,6 +7775,7 @@
           var text = diaryText.value.trim();
           if (!datetimeInput.value) {
             formMessage.textContent = "日時を選んでください。";
+            setComposeDetails(true);
             datetimeInput.focus();
             return;
           }
@@ -7743,6 +7850,10 @@
           showToast(wasEditing ? "変更を保存しました" : "記録を保存しました");
           if (wasEditing) openDetail(savedId);
           else showView("feed");
+        });
+
+        composeDetailToggle.addEventListener("click", function () {
+          setComposeDetails(composeDetails.hidden);
         });
 
         clearButton.addEventListener("click", function () {
