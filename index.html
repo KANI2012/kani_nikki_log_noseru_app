@@ -4803,6 +4803,65 @@
           entry.comment = entry.comments[0] || "";
         }
 
+        // 「自炊頑張れるかなー」のように、できるか迷っている・不安な本文への返し。
+        // 選んだ感情より本文の話題を優先するので、さみしい感情を選んでいても
+        // 「さみしい日か」にはならず、不安に寄り添って一緒にがんばる言い方になる。
+        // 保存済みコメントの言い換えでも使うため、記録を読み込む前に置いてある。
+        var UNCERTAIN_COMMENTS = {
+          mochi: [
+            "不安だよね。いっしょにがんばろー",
+            "頑張ってみてー、無理しないでね",
+            "できるかなって思うよね。いっしょにがんばろー",
+            "うん、不安だよね…できるとこまでで大丈夫だよ",
+            "そっか、迷うよね。無理しないで、少しずついこー",
+            "大丈夫かなってなるよね。いっしょにいるよー"
+          ],
+          yukidaruma: [
+            "不安だね。ひとつずつで大丈夫。いっしょに進もう。",
+            "できるかな、って思うよね。無理せず、少しずついこう。",
+            "うん、迷うね。今日はできるところまでで大丈夫だよ。",
+            "大丈夫かな、ってなるね。静かに、そばにいるよ。",
+            "頑張ってみようか。疲れたら、休んで大丈夫だよ。"
+          ],
+          hitsuji: [
+            "そっかぁ、不安だねぇ。いっしょにがんばろ〜",
+            "頑張ってみて〜、無理しないでねぇ",
+            "できるかなぁって思うよねぇ。のんびりいこ〜",
+            "うんうん、迷うよねぇ。できるとこまでで大丈夫だよ〜",
+            "大丈夫かなぁってなるよねぇ。そばにいるよ〜"
+          ],
+          uma: [
+            "不安か〜。いっしょにがんばろー、無理はなしで〜",
+            "頑張ってみてー。できるとこまででいいじゃん〜",
+            "できるかなって思うよね。まあ、ひとつずついこ〜",
+            "うん、迷うね。横で見てるよ〜、いっしょにがんばろー",
+            "大丈夫かなってなるね。無理しないでいこ〜"
+          ]
+        };
+
+        // 本文の言い回しから「できるかな」という迷い・不安を拾う。
+        // 「さみしいかな」のように気持ちそのものを言っているときは、
+        // その気持ちへの返しを優先するので、ここでは拾わない。
+        function hasUncertainty(text) {
+          if (!text) return false;
+          // できるか・大丈夫か、というはっきりした迷い
+          if (/(できる|出来る|頑張れる|がんばれる|やれる|行ける|いける|続けられる|起きられる|眠れる|食べられる|作れる|間に合う|うまくいく|大丈夫|平気|耐えられる|乗り切れる|こなせる)(かな|かどうか|か不安|か心配)/.test(text)) return true;
+          if (/(頑張らなきゃ|がんばらなきゃ|頑張らないと|がんばらないと|頑張りたい|がんばりたい|頑張ろう|がんばろう)/.test(text)) return true;
+          if (/(自信(が)?ない|できる気がしない|やれる気がしない|頑張れる気がしない|がんばれる気がしない|できないかも|無理かも|どうしよう|どうしたら|どうすれば|迷ってる|迷っている|決められない)/.test(text)) return true;
+          // やってみようかな、のような自分の行動への迷い
+          if (/(しよう|してみよう|やってみよう|行こう|起きよう|寝よう|食べよう|作ろう|休もう|買おう|始めよう|続けよう|連絡しよう)かな/.test(text)) return true;
+          // 「〜かなー」「〜かなって思う」は、気持ちの言葉でない限り迷いとして拾う
+          if (/(かな[ー〜…ぁ]+[。！？!?]?\s*$|かなって思)/.test(text) &&
+              !/(さみしい|寂しい|悲しい|うれしい|嬉しい|楽しい|疲れた|不安|イライラ|もやもや)かな/.test(text)) return true;
+          return false;
+        }
+
+        // さみしさへの返しになっているコメントかどうか。
+        // 本文が「できるかな」系なのにこれが保存されていたら言い換える。
+        function isLonelyComment(text) {
+          return /さみし|寂し|ぽつん|ぽっかり|ひとりな感じ|ひとりじゃない/.test(text || "");
+        }
+
         // 感情の強さアイコン：小さい丸 → 丸 → 角の丸いひし形 → きらっと四方星 → 丸い星
         function intensityIcon(level) {
           var shapes = {
@@ -5830,6 +5889,20 @@
               return text || filled[index];
             }));
           }
+          // 本文が「できるかな」系なのに、さみしい返しが保存されていたら、
+          // 不安に寄り添う言い方に言い換える。本文にもさみしさがあるときはそのまま。
+          if (hasUncertainty(entry.text) &&
+              !/さみし|寂し|ひとりぼっち/.test(entry.text)) {
+            var repaired = entry.comments.map(function (text, index) {
+              if (!isLonelyComment(text)) return text;
+              var key = entry.commentCharacters[index] || "mochi";
+              return pick(UNCERTAIN_COMMENTS[key] || UNCERTAIN_COMMENTS.mochi,
+                entry.commentSeed + index * 101, 0, text);
+            });
+            if (repaired.some(function (text, index) { return text !== entry.comments[index]; })) {
+              setEntryComments(entry, entry.commentCharacters, repaired);
+            }
+          }
           return entry;
         }
 
@@ -6025,11 +6098,21 @@
 
         // 感情を選んでいないときだけ、本人が書いた感想の言葉にそっと寄せる。
         // 「疲れたー」はへとへとだという感想なので、疲れた相づちを返す。
+        // さみしい返しは、本文にさみしさが表れているとき（か、感情で
+        // さみしいを選んでいるとき）だけにする。
         // 出来事や「心配」という言葉だけから、気持ちを決めつけない。
         function textEmotionHint(text) {
-          if (/疲れ|つかれ|眠い/.test(text)) return "疲れた";
+          if (/さみしい|寂しい|さみしかった|寂しかった|ひとりぼっち/.test(text)) return "さみしい";
+          if (/悲しい|悲しかった|つらい|辛い|泣きたい/.test(text)) return "悲しい";
+          if (/疲れ|つかれ|眠い|しんどい/.test(text)) return "疲れた";
           if (/不安/.test(text)) return "不安";
           if (/焦/.test(text)) return "焦り";
+          if (/イライラ|腹立つ|腹が立つ/.test(text)) return "イライラ";
+          if (/罪悪感|申し訳ない/.test(text)) return "罪悪感";
+          if (/もやもや/.test(text)) return "もやもや";
+          if (/ほっとした|ほっとする/.test(text)) return "ほっとした";
+          if (/安心した|安心できた|安心する/.test(text)) return "安心";
+          if (/うれしい|嬉しい|楽しかった|楽しい|よかった/.test(text)) return "うれしい";
           return "";
         }
 
@@ -6225,6 +6308,10 @@
               "ひとりで抱えなくて大丈夫だよ。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。"
             ], seed, 0, avoid);
           }
+          // 「できるかな」系の本文は、選んだ感情より先に拾って寄り添う
+          if (hasUncertainty(text)) {
+            return pick(UNCERTAIN_COMMENTS.mochi, seed, 0, avoid);
+          }
 
           var emotions = entry.emotions || [];
           var states = entry.states || [];
@@ -6258,17 +6345,9 @@
           }
 
           // 感情を選んでいないときだけ、日記の言葉にそっと寄せる
-          if (/疲れ|つかれ|しんどい|つらい|眠い/.test(text)) {
-            return pick(COMMENTS["疲れた"], seed, 0, avoid);
-          }
-          if (/不安/.test(text)) {
-            return pick(COMMENTS["不安"], seed, 0, avoid);
-          }
-          if (/焦/.test(text)) {
-            return pick(COMMENTS["焦り"], seed, 0, avoid);
-          }
-          if (/うれし|楽し|よかった/.test(text)) {
-            return pick(COMMENTS["うれしい"], seed, 0, avoid);
+          var hint = textEmotionHint(text);
+          if (hint) {
+            return pick(COMMENTS[hint] || FALLBACK_COMMENTS, seed, 0, avoid);
           }
           if (text.trim().length >= 120) {
             return pick(LONG_TEXT_COMMENTS, seed, 0, avoid);
@@ -6389,6 +6468,10 @@
               "書いてくれてありがとう。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。",
               "ひとりで抱えなくて大丈夫だよ。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。"
             ], seed, 0, avoid);
+          }
+          // 「できるかな」系の本文は、選んだ感情より先に拾って寄り添う
+          if (hasUncertainty(text)) {
+            return pick(UNCERTAIN_COMMENTS.yukidaruma, seed, 0, avoid);
           }
           var emotions = entry.emotions || [];
           var hasPositive = emotions.some(function (item) { return POSITIVE.indexOf(item) !== -1; });
@@ -6544,6 +6627,10 @@
               "書いてくれてありがとう。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。",
               "ひとりで抱えなくて大丈夫だよ。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。"
             ], seed, 0, avoid);
+          }
+          // 「できるかな」系の本文は、選んだ感情より先に拾って寄り添う
+          if (hasUncertainty(text)) {
+            return pick(UNCERTAIN_COMMENTS.hitsuji, seed, 0, avoid);
           }
           var emotions = entry.emotions || [];
           var states = entry.states || [];
@@ -6701,6 +6788,10 @@
               "ひとりで抱えなくて大丈夫だよ。今すぐ危ないと感じたら、110や119、近くの人に助けを求めてね。"
             ], seed, 0, avoid);
           }
+          // 「できるかな」系の本文は、選んだ感情より先に拾って寄り添う
+          if (hasUncertainty(text)) {
+            return pick(UNCERTAIN_COMMENTS.uma, seed, 0, avoid);
+          }
           var emotions = entry.emotions || [];
           var states = entry.states || [];
           var hasPositive = emotions.some(function (item) { return POSITIVE.indexOf(item) !== -1; });
@@ -6764,8 +6855,8 @@
             return HEAVY.indexOf(item) !== -1 || NUMB.indexOf(item) !== -1;
           });
           if (hasHeavy) return base;
-          // 本文が疲れた・不安・焦りの感想のときも、相づちだけにする
-          if (textEmotionHint(text)) return base;
+          // 本文が気持ちの感想や「できるかな」系のときも、相づちだけにする
+          if (textEmotionHint(text) || hasUncertainty(text)) return base;
           var tiredStates = ["眠れていない", "身体がしんどい", "考える余力が少ない"];
           if (!emotions.length && (entry.states || []).some(function (state) {
             return tiredStates.indexOf(state) !== -1;
